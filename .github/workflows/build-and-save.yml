@@ -1,0 +1,27 @@
+name: Build and Save Docker Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '镜像版本标签，默认latest'
+        required: true
+        default: 'latest'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取官方镜像
+        run: docker pull ghcr.io/usagi-org/ai-goofish:${{ github.event.inputs.tag }}
+
+      - name: 导出并压缩镜像
+        run: |
+          docker save ghcr.io/usagi-org/ai-goofish:${{ github.event.inputs.tag }} | gzip > ai-goofish_${{ github.event.inputs.tag }}-img.tar.gz
+
+      - name: 上传压缩包供下载
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-goofish-image
+          path: ai-goofish_${{ github.event.inputs.tag }}-img.tar.gz
+          retention-days: 90
